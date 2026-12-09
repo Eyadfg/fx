@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<title>NT — محلل الأسواق (نسخة تجريبية)</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root{
+  --bg:#0f172a; --bg2:#1e293b; --card:#1e293b; --border:#334155;
+  --text:#e2e8f0; --text-dim:#94a3b8; --accent:#38bdf8;
+  --success:#22c55e; --danger:#ef4444; --warning:#f59e0b; --hold:#64748b;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Roboto',sans-serif;
+  background:var(--bg); direction:rtl; color:var(--text); padding-bottom:78px;
+  font-size:15px; min-height:100vh;
+}
+.demo-bar{
+  background:linear-gradient(90deg,#b45309,#d97706);
+  color:#fff; text-align:center; padding:8px 12px; font-size:.78em; font-weight:700;
+  line-height:1.5; border-bottom:1px solid rgba(255,255,255,.2);
+}
+.app-bar{
+  background:linear-gradient(135deg,#0f172a,#1e3a5f);
+  color:#fff; padding:14px 18px; position:sticky; top:0; z-index:100;
+  border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;
+}
+.app-title{ font-size:1.05em; font-weight:700; display:flex; align-items:center; gap:8px; }
+.demo-badge{
+  font-size:.65em; background:rgba(245,158,11,.25); color:#fcd34d;
+  border:1px solid rgba(245,158,11,.5); padding:2px 8px; border-radius:8px;
+}
+.container{ max-width:900px; margin:0 auto; padding:14px; }
+.card{
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:16px; margin-bottom:14px;
+}
+.card-title{
+  font-size:1em; font-weight:700; margin-bottom:14px; padding-bottom:10px;
+  border-bottom:1px solid var(--border); display:flex; align-items:center; gap:8px;
+  color:var(--accent);
+}
+.bottom-nav{
+  position:fixed; bottom:0; left:0; right:0; background:var(--bg2);
+  border-top:1px solid var(--border); display:flex; justify-content:space-around;
+  padding:8px 0 16px; z-index:99;
+}
+.nav-item{
+  display:flex; flex-direction:column; align-items:center; padding:4px 12px;
+  cursor:pointer; color:var(--text-dim);
+}
+.nav-item.active{ color:var(--accent); }
+.nav-icon{ font-size:1.35em; margin-bottom:2px; }
+.nav-label{ font-size:.7em; font-weight:600; }
+.tab-content{ display:none; }
+.tab-content.active{ display:block; }
+.form-group{ margin-bottom:12px; }
+label{ display:block; margin-bottom:6px; font-weight:600; font-size:.88em; }
+input,select{
+  width:100%; padding:11px; border:1px solid var(--border); border-radius:10px;
+  font-size:16px; background:var(--bg); color:var(--text);
+}
+input:focus,select:focus{ outline:none; border-color:var(--accent); }
+select option{ background:var(--bg2); }
+select option:disabled{ color:#64748b; }
+.row2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.btn{
+  width:100%; padding:13px; border:none; border-radius:11px; font-size:1em;
+  font-weight:700; cursor:pointer; margin-bottom:9px;
+}
+.btn:active{ transform:scale(.98); }
+.btn-primary{ background:linear-gradient(135deg,#38bdf8,#0ea5e9); color:#fff; }
+.btn-success{ background:linear-gradient(135deg,#22c55e,#16a34a); color:#fff; }
+.btn-danger{ background:var(--danger); color:#fff; }
+.btn-warning{ background:var(--warning); color:#fff; }
+.btn-ghost{ background:transparent; color:var(--accent); border:1px solid var(--accent); }
+.btn:disabled{ opacity:.4; cursor:not-allowed; }
+.btn-mini{ width:auto; padding:7px 13px; font-size:.8em; margin:0; display:inline-block; }
+.tf-pills{ display:flex; gap:5px; flex-wrap:wrap; }
+.tf-pill{
+  padding:6px 12px; border:1px solid var(--border); border-radius:8px;
+  background:var(--bg); cursor:pointer; font-size:.8em; font-weight:600;
+}
+.tf-pill.active{ background:var(--accent); color:var(--bg); border-color:var(--accent); }
+.tf-pill.locked{
+  opacity:.45; cursor:not-allowed; border-style:dashed; color:var(--text-dim);
+}
+.demo-quota{
+  text-align:center; font-size:.78em; color:#fcd34d; margin-top:4px;
+}
+.asset-pills{ display:flex; gap:8px; margin-bottom:14px; }
+.asset-pill{
+  flex:1; padding:12px; border:2px solid var(--border); border-radius:11px;
+  background:var(--bg); text-align:center; cursor:pointer; font-weight:700;
+}
+.asset-pill.active{ border-color:var(--accent); background:rgba(56,189,248,.1); color:var(--accent); }
+.signal-box{
+  border-radius:14px; padding:20px; margin-bottom:14px; text-align:center; color:#fff;
+}
+.signal-box.buy{ background:linear-gradient(135deg,#11998e,#38ef7d); }
+.signal-box.sell{ background:linear-gradient(135deg,#eb3349,#f45c43); }
+.signal-box.hold{ background:linear-gradient(135deg,#64748b,#94a3b8); }
+.signal-label{ font-size:.85em; opacity:.9; }
+.signal-value{ font-size:2.2em; font-weight:800; margin:6px 0; }
+.signal-price{ font-size:1em; opacity:.95; }
+.conf-grid{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:14px; }
+.conf-item{ background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:center; }
+.conf-item-label{ font-size:.7em; color:var(--text-dim); margin-bottom:4px; }
+.conf-item-value{ font-size:1.4em; font-weight:800; }
+.conf-item.tech .conf-item-value{ color:var(--accent); }
+.conf-item.fund .conf-item-value{ color:#a78bfa; }
+.conf-item.final .conf-item-value{ color:var(--success); }
+.section-title{ font-weight:700; color:var(--accent); margin:14px 0 8px; font-size:.92em; }
+.ind-grid{ display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.ind-item{ background:var(--bg); border:1px solid var(--border); border-radius:9px; padding:9px; }
+.ind-name{ font-size:.7em; color:var(--text-dim); margin-bottom:3px; }
+.ind-val{ font-size:.9em; font-weight:700; }
+.ind-val.bull{ color:var(--success); }
+.ind-val.bear{ color:var(--danger); }
+.trade-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; }
+.trade-box{ background:var(--bg); border:1px solid var(--border); border-radius:9px; padding:9px 4px; text-align:center; }
+.trade-name{ font-size:.65em; color:var(--text-dim); }
+.trade-val{ font-size:.78em; font-weight:700; margin-top:3px; }
+.trade-box.sl .trade-val{ color:var(--danger); }
+.trade-box.tp .trade-val{ color:var(--success); }
+.reasons{ margin-top:10px; }
+.reason{ font-size:.78em; color:var(--text-dim); padding:4px 0; padding-right:14px; position:relative; }
+.reason:before{ content:'▸'; position:absolute; right:0; color:var(--accent); }
+.news-item{ background:var(--bg); border:1px solid var(--border); border-right:3px solid var(--accent); border-radius:9px; padding:10px; margin-bottom:7px; }
+.news-title{ font-size:.85em; font-weight:600; margin-bottom:4px; }
+.news-meta{ display:flex; gap:8px; font-size:.7em; color:var(--text-dim); flex-wrap:wrap; }
+.tag{ padding:2px 7px; border-radius:5px; font-size:.7em; font-weight:600; }
+.tag.high{ background:rgba(239,68,68,.2); color:#fca5a5; }
+.tag.medium{ background:rgba(245,158,11,.2); color:#fcd34d; }
+.tag.low{ background:rgba(34,197,94,.2); color:#86efac; }
+.tag.bullish{ background:rgba(34,197,94,.2); color:#86efac; }
+.tag.bearish{ background:rgba(239,68,68,.2); color:#fca5a5; }
+.tag.neutral{ background:rgba(100,116,139,.2); color:#cbd5e1; }
+.alert-box{
+  padding:11px; border-radius:9px; margin-bottom:12px; font-size:.85em;
+  border-right:4px solid var(--warning); background:rgba(245,158,11,.08); color:#fcd34d;
+}
+.alert-box.danger{ border-right-color:var(--danger); background:rgba(239,68,68,.08); color:#fca5a5; }
+.alert-box.success{ border-right-color:var(--success); background:rgba(34,197,94,.08); color:#86efac; }
+.alert-box.info{ border-right-color:var(--accent); background:rgba(56,189,248,.08); color:#7dd3fc; }
+.loading{ display:none; text-align:center; padding:30px; }
+.spinner{
+  border:3px solid var(--border); border-top:3px solid var(--accent); border-radius:50%;
+  width:40px; height:40px; animation:spin 1s linear infinite; margin:0 auto 12px;
+}
+@keyframes spin{ to{transform:rotate(360deg);} }
+.toast{
+  position:fixed; bottom:90px; left:50%; transform:translateX(-50%);
+  background:var(--bg2); border:1px solid var(--border); color:var(--text);
+  padding:11px 20px; border-radius:22px; font-size:.85em; z-index:1000;
+  opacity:0; transition:opacity .3s; max-width:90%; text-align:center;
+}
+.toast.show{ opacity:1; }
+.toast.success{ border-color:var(--success); }
+.toast.error{ border-color:var(--danger); }
+.empty{ text-align:center; color:var(--text-dim); padding:24px; font-size:.9em; }
+.history-item{ background:var(--bg); border:1px solid var(--border); border-radius:9px; padding:11px; margin-bottom:8px; }
+.delete-record-btn{
+  position:absolute; top:6px; left:6px;
+  width:22px; height:22px; line-height:20px;
+  background:rgba(239,68,68,.15); color:#ef4444;
+  border:1px solid rgba(239,68,68,.3); border-radius:50%;
+  font-size:14px; font-weight:bold; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  padding:0;
+}
+.delete-record-btn:active{ background:rgba(239,68,68,.35); }
+.history-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
+.result-btns{ display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px; }
+.result-btn{ padding:7px; border:2px solid var(--border); background:var(--bg); border-radius:7px; cursor:pointer; font-size:.78em; font-weight:600; color:var(--text); }
+.result-btn.win{ border-color:var(--success); color:var(--success); }
+.result-btn.win.active{ background:var(--success); color:#fff; }
+.result-btn.loss{ border-color:var(--danger); color:var(--danger); }
+.result-btn.loss.active{ background:var(--danger); color:#fff; }
+.stat-row{ display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border); font-size:.85em; }
+.stat-row:last-child{ border-bottom:none; }
+.stat-val{ font-weight:700; color:var(--accent); }
+.hint{ color:var(--text-dim); font-size:.75em; margin-top:4px; }
+.backup-banner{ display:none !important; }
+.vote-card{ background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; }
+.vote-row{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.vote-side{ flex:1; text-align:center; padding:10px 6px; border-radius:10px; border:2px solid transparent; }
+.vote-side.win{ border-color:var(--accent); background:rgba(56,189,248,.07); }
+.vote-dir{ font-size:.8em; font-weight:700; }
+.vote-dir.buy{ color:var(--success); }
+.vote-dir.sell{ color:var(--danger); }
+.vote-count{ font-size:2.1em; font-weight:800; line-height:1.1; }
+.vote-weight{ font-size:.68em; color:var(--text-dim); margin-top:2px; }
+.vote-vs{ font-size:.7em; color:var(--text-dim); padding:0 4px; }
+.vote-bar{ display:flex; height:9px; border-radius:5px; overflow:hidden; background:var(--bg2); margin-top:11px; }
+.vote-bar-buy{ background:var(--success); }
+.vote-bar-sell{ background:var(--danger); }
+.vote-foot{ font-size:.72em; color:var(--text-dim); margin-top:9px; text-align:center; }
+.risk-line{ font-size:.78em; color:var(--text-dim); text-align:center; margin:8px 0 4px; }
+.strat-levels{ display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:8px; }
+.slv{ background:var(--bg2); border-radius:7px; padding:6px 3px; text-align:center; }
+.slv span{ display:block; font-size:.62em; color:var(--text-dim); }
+.slv strong{ font-size:.74em; }
+.slv.sl strong{ color:var(--danger); }
+.slv.tp strong{ color:var(--success); }
+.strat-risk{ font-size:.68em; color:var(--text-dim); margin-top:5px; text-align:center; }
+.signal-sub{ font-size:.8em; opacity:.9; margin-top:2px; }
+.odds-opt{ font-size:.75em; color:var(--accent); margin-bottom:8px; text-align:center; }
+.odds-box{ background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:11px; margin-bottom:10px; }
+.odds-title{ font-size:.78em; color:var(--accent); font-weight:700; margin-bottom:8px; }
+.odds-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+.odds-item{ text-align:center; font-size:.65em; color:var(--text-dim); }
+.odds-item strong{ display:block; font-size:1.5em; color:var(--text); margin-top:2px; }
+.strat-item{ background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:11px; margin-bottom:8px; }
+.strat-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; }
+.strat-name{ font-size:.85em; font-weight:700; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.strat-tick{ color:var(--success); }
+.strat-kind{ font-size:.7em; font-weight:600; color:var(--text-dim); background:var(--bg2); padding:1px 6px; border-radius:5px; }
+.strat-score{ font-size:1.25em; font-weight:800; white-space:nowrap; }
+.strat-meters{ display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-bottom:7px; }
+.strat-meter{ text-align:center; font-size:.68em; color:var(--text-dim); }
+.strat-meter strong{ display:block; font-size:1.25em; color:var(--text); margin-top:2px; }
+.strat-detail{ font-size:.72em; color:var(--text-dim); margin-top:6px; }
+.strat-note{ font-size:.72em; color:var(--accent); margin-top:3px; opacity:.85; }
+.fresh-bar{ height:7px; background:var(--bg2); border-radius:4px; overflow:hidden; margin:6px 0; }
+.fresh-bar.sm{ height:5px; }
+.fresh-fill{ height:100%; border-radius:4px; transition:width .4s; }
+.entry-zone{ background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:10px; }
+.entry-zone-head{ display:flex; justify-content:space-between; align-items:baseline; }
+.entry-zone-label{ font-size:1.05em; font-weight:800; }
+.entry-zone-pct{ font-size:1.7em; font-weight:800; }
+.entry-zone-advice{ font-size:.82em; color:var(--text-dim); margin-top:6px; }
+.entry-zone-stats{ font-size:.75em; color:var(--text-dim); margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
+@media(max-width:380px){
+  .odds-grid, .strat-meters, .conf-grid, .trade-grid { grid-template-columns:1fr 1fr; }
+  .ind-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  🧪 نسخة تجريبية للعرض فقط (Live Demo) — البيتكوين مفتوح للتجربة الفورية (3 تحليلات يومياً) • باقي الأصول والفريمات متاحة في النسخة الكاملة باسم علامتك التجارية
+</div>
+
+<div class="app-bar">
+  <div class="app-title">
+    📊 NT
+    <span style="font-size:.65em;background:rgba(255,255,255,.15);padding:2px 7px;border-radius:8px">محلل الأسواق</span>
+    <span class="demo-badge">DEMO</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ============ تبويب التحليل ============ -->
+  <div id="tab-analyze" class="tab-content active">
+
+    <div class="backup-banner" id="backupBanner">
+      <span id="daysSince">0</span>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚙️ اختر الأصل والفريم</div>
+
+      <div class="form-group">
+        <label>الأصل</label>
+        <select id="assetSelect">
+          <optgroup label="₿ متاح للتجربة الفورية (بدون مفتاح API)">
+            <option value="BTCUSD" selected>بيتكوين / دولار (BTC/USD) — متاح للتجربة ✅</option>
+          </optgroup>
+          <optgroup label="🥇 المعادن (النسخة الكاملة 🔒)">
+            <option value="XAUUSD" disabled>🔒 الذهب XAU/USD (النسخة الكاملة)</option>
+            <option value="XAGUSD" disabled>🔒 الفضة XAG/USD (النسخة الكاملة)</option>
+          </optgroup>
+          <optgroup label="💵 الفوركس (النسخة الكاملة 🔒)">
+            <option value="EURUSD" disabled>🔒 يورو / دولار (النسخة الكاملة)</option>
+            <option value="GBPUSD" disabled>🔒 جنيه / دولار (النسخة الكاملة)</option>
+            <option value="USDJPY" disabled>🔒 دولار / ين (النسخة الكاملة)</option>
+            <option value="EURJPY" disabled>🔒 يورو / ين (النسخة الكاملة)</option>
+            <option value="GBPJPY" disabled>🔒 جنيه / ين (النسخة الكاملة)</option>
+          </optgroup>
+        </select>
+        <div class="hint">في النسخة الكاملة يتم فتح الذهب والفضة و10 أزواج فوركس مع ربط الأخبار والتقويم الاقتصادي.</div>
+      </div>
+
+      <div class="form-group">
+        <label>الفريم الزمني</label>
+        <div class="tf-pills" id="tfPills">
+          <span class="tf-pill locked" data-tf="5m" data-locked="1">🔒 5د</span>
+          <span class="tf-pill locked" data-tf="15m" data-locked="1">🔒 15د</span>
+          <span class="tf-pill locked" data-tf="30m" data-locked="1">🔒 30د</span>
+          <span class="tf-pill active" data-tf="1h">1س</span>
+          <span class="tf-pill" data-tf="4h">4س</span>
+          <span class="tf-pill locked" data-tf="1d" data-locked="1">🔒 يومي</span>
+          <span class="tf-pill locked" data-tf="1w" data-locked="1">🔒 أسبوعي</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="analyzeBtn">🚀 تجربة التحليل الشامل</button>
+      <div class="demo-quota" id="demoQuotaText">متبقي 3 من 3 تحليلات تجريبية اليوم</div>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <div id="loadingText" style="color:var(--text-dim);font-size:.9em">جاري التحليل...</div>
+    </div>
+
+    <div id="resultsContainer"></div>
+  </div>
+
+  <!-- ============ تبويب السجل ============ -->
+  <div id="tab-history" class="tab-content">
+    <div class="card">
+      <div class="card-title" style="justify-content:space-between">
+        <span>📜 سجل التحليلات</span>
+        <button class="btn-ghost btn-mini" id="clearHistoryBtn">مسح</button>
+      </div>
+      <div id="historyContainer"><div class="empty">لا توجد تحليلات بعد</div></div>
+    </div>
+  </div>
+
+  <!-- ============ تبويب الإحصائيات ============ -->
+  <div id="tab-stats" class="tab-content">
+    <div class="card">
+      <div class="card-title">📈 إحصائيات الأداء</div>
+      <div class="stat-row"><span>إجمالي التحليلات</span><span class="stat-val" id="sTotal">0</span></div>
+      <div class="stat-row"><span>صفقات مسجَّلة النتيجة</span><span class="stat-val" id="sRecorded">0</span></div>
+      <div class="stat-row"><span>نجاحات</span><span class="stat-val" id="sWins" style="color:var(--success)">0</span></div>
+      <div class="stat-row"><span>خسائر</span><span class="stat-val" id="sLosses" style="color:var(--danger)">0</span></div>
+      <div class="stat-row"><span>معدل النجاح الإجمالي</span><span class="stat-val" id="sWinRate">-</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧠 الأنماط المتعلَّمة</div>
+      <div id="patternsContainer"><div class="empty">سجّل 3+ صفقات لرؤية الأنماط</div></div>
+    </div>
+  </div>
+
+  <!-- ============ تبويب النسخة الكاملة (بديل الإعدادات في الـ Demo) ============ -->
+  <div id="tab-settings" class="tab-content">
+    <div class="card">
+      <div class="card-title">🔒 مميزات النسخة الكاملة (White-Label)</div>
+      <div class="alert-box info" style="line-height:1.7">
+        هذه نسخة عرض تجريبية محدودة لتجربة سرعة ودقة محرك التحليل.<br>
+        عند طلب نسختك الخاصة ستحصل على:
+      </div>
+      <div class="stat-row"><span>اسم التطبيق والشعار والألوان</span><span class="stat-val">باسم علامتك التجارية</span></div>
+      <div class="stat-row"><span>الأصول المدعومة</span><span class="stat-val">ذهب + فضة + فوركس + كريبتو</span></div>
+      <div class="stat-row"><span>الفريمات الزمنية</span><span class="stat-val">كل الفريمات (5د حتى الأسبوعي)</span></div>
+      <div class="stat-row"><span>التثبيت على الهاتف (PWA)</span><span class="stat-val">مفعّل بدون متجر تطبيقات</span></div>
+      <div class="stat-row"><span>مفاتيح API والتخزين والنسخ الاحتياطي</span><span class="stat-val">تحكم كامل</span></div>
+      <div class="stat-row"><span>مدة التسليم</span><span class="stat-val" style="color:var(--success)">خلال 48 ساعة</span></div>
+    </div>
+
+    <!-- عناصر مخفية للحفاظ على توافق app.js بدون أخطاء -->
+    <div style="display:none" aria-hidden="true">
+      <input type="password" id="twelveDataKey">
+      <input type="password" id="finnhubKey">
+      <input type="password" id="fredKey">
+      <select id="rrSelect"><option value="2" selected>1 : 2</option></select>
+      <button id="saveSettingsBtn"></button>
+      <button id="exportBtn"></button>
+      <button id="importBtn"></button>
+      <input type="file" id="importFile">
+      <button id="resetBtn"></button>
+    </div>
+  </div>
+
+</div>
+
+<div class="bottom-nav">
+  <div class="nav-item active" data-tab="analyze"><div class="nav-icon">📊</div><div class="nav-label">تحليل</div></div>
+  <div class="nav-item" data-tab="history"><div class="nav-icon">📜</div><div class="nav-label">السجل</div></div>
+  <div class="nav-item" data-tab="stats"><div class="nav-icon">📈</div><div class="nav-label">الإحصائيات</div></div>
+  <div class="nav-item" data-tab="settings"><div class="nav-icon">⭐</div><div class="nav-label">النسخة الكاملة</div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- طبقة قيود العرض التجريبي (تعمل قبل app.js) -->
+<script>
+(function(){
+  const MAX_DEMO_PER_DAY = 3;
+  const STORAGE_KEY = 'nt_demo_usage_v1';
+
+  function todayKey(){
+    return new Date().toISOString().slice(0,10);
+  }
+  function getUsage(){
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      return raw.date === todayKey() ? (raw.count || 0) : 0;
+    } catch(e){ return 0; }
+  }
+  function incUsage(){
+    const count = getUsage() + 1;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ date: todayKey(), count })); } catch(e){}
+    return count;
+  }
+  function showDemoToast(msg){
+    const t = document.getElementById('toast');
+    if(!t) return;
+    t.textContent = msg;
+    t.className = 'toast show error';
+    clearTimeout(window.__demoToastTimer);
+    window.__demoToastTimer = setTimeout(()=>{ t.classList.remove('show'); }, 3000);
+  }
+  function updateQuotaUI(){
+    const el = document.getElementById('demoQuotaText');
+    if(!el) return;
+    const left = Math.max(0, MAX_DEMO_PER_DAY - getUsage());
+    el.textContent = left > 0
+      ? `متبقي ${left} من ${MAX_DEMO_PER_DAY} تحليلات تجريبية اليوم`
+      : 'انتهت محاولات التجربة اليوم (3/3) — اطلب النسخة الكاملة للاستخدام غير المحدود';
+  }
+
+  document.addEventListener('DOMContentLoaded', function(){
+    updateQuotaUI();
+
+    // منع اختيار الفريمات المقفولة
+    const pills = document.getElementById('tfPills');
+    if(pills){
+      pills.addEventListener('click', function(e){
+        const pill = e.target.closest('.tf-pill');
+        if(pill && pill.dataset.locked === '1'){
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          showDemoToast('🔒 هذا الفريم متاح في النسخة الكاملة فقط');
+        }
+      }, true);
+    }
+
+    // تحديد عدد التحليلات اليومية (3 تحليلات)
+    const btn = document.getElementById('analyzeBtn');
+    if(btn){
+      btn.addEventListener('click', function(e){
+        const used = getUsage();
+        if(used >= MAX_DEMO_PER_DAY){
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          showDemoToast('انتهت محاولات التجربة اليوم (3/3) — تواصل لطلب النسخة الكاملة');
+          return;
+        }
+        incUsage();
+        setTimeout(updateQuotaUI, 100);
+      }, true);
+    }
+  });
+})();
+</script>
+
+<script src="series.js?v=75"></script>
+<script src="strategies.js?v=75"></script>
+<script src="indicators.js?v=75"></script>
+<script src="datafeed.js?v=75"></script>
+<script src="fundamental.js?v=75"></script>
+<script src="storage.js?v=75"></script>
+<script src="engine.js?v=75"></script>
+<script src="app.js?v=75"></script>
+</body>
+</html>
