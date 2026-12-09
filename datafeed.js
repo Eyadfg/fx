@@ -1,7 +1,7 @@
 /* ============================================================
    محرك البيانات NT (الأسعار)
    الذهب + الفضة → Twelve Data
-   البيتكوين + كل العملات الرقمية → Binance (مجاني)
+   البيتكوين + كل العملات الرقمية → Binance (مجاني مع خوادم بديلة)
    ============================================================ */
 "use strict";
 
@@ -14,17 +14,24 @@ const DataFeed = (function(){
     '1m':'1min','5m':'5min','15m':'15min','30m':'30min','1h':'1h','4h':'4h','1d':'1day','1w':'1week'
   };
 
+  // خوادم Binance العامة (data-api.binance.vision مخصص للبيانات العامة ويعمل دون قيود جغرافية)
+  const BINANCE_ENDPOINTS = [
+    'https://data-api.binance.vision/api/v3/klines',
+    'https://api.binance.com/api/v3/klines',
+    'https://api1.binance.com/api/v3/klines',
+    'https://api3.binance.com/api/v3/klines'
+  ];
+
   // خريطة الأصول → رمز Binance أو Twelve Data
-  // المعادن + البيتكوين + أزواج الفوركس
   const ASSETS = {
     // المعادن
     XAUUSD: { src:'twelve', sym:'XAU/USD', name:'الذهب', type:'metal' },
     XAGUSD: { src:'twelve', sym:'XAG/USD', name:'الفضة', type:'metal' },
 
-    // البيتكوين (العملة الرقمية الوحيدة)
+    // البيتكوين
     BTCUSD: { src:'binance', sym:'BTCUSDT', name:'بيتكوين', type:'crypto' },
 
-    // أزواج الفوركس (اليورو، الين، الدولار، الجنيه، النيوزيلندي)
+    // أزواج الفوركس
     EURUSD: { src:'twelve', sym:'EUR/USD', name:'يورو / دولار', type:'forex' },
     GBPUSD: { src:'twelve', sym:'GBP/USD', name:'جنيه / دولار', type:'forex' },
     NZDUSD: { src:'twelve', sym:'NZD/USD', name:'نيوزيلندي / دولار', type:'forex' },
@@ -45,15 +52,31 @@ const DataFeed = (function(){
 
   async function fetchBinance(sym, timeframe, limit=200){
     const interval = TF_BINANCE[timeframe] || '1h';
-    const url = `https://api.binance.com/api/v3/klines?symbol=${sym}&interval=${interval}&limit=${limit}`;
-    const resp = await fetch(url);
-    if(!resp.ok) throw new Error('Binance API: '+resp.status);
-    const data = await resp.json();
-    return data.map(k=>({
-      time: new Date(k[0]).toISOString(),
-      open: parseFloat(k[1]), high: parseFloat(k[2]),
-      low: parseFloat(k[3]), close: parseFloat(k[4]), volume: parseFloat(k[5])
-    }));
+    let lastError = null;
+
+    for(const base of BINANCE_ENDPOINTS){
+      const url = `${base}?symbol=${sym}&interval=${interval}&limit=${limit}`;
+      try{
+        const resp = await fetch(url);
+        if(!resp.ok){
+          lastError = new Error('Binance API: ' + resp.status);
+          continue;
+        }
+        const data = await resp.json();
+        if(!Array.isArray(data) || !data.length){
+          lastError = new Error('بيانات غير صالحة من Binance');
+          continue;
+        }
+        return data.map(k=>({
+          time: new Date(k[0]).toISOString(),
+          open: parseFloat(k[1]), high: parseFloat(k[2]),
+          low: parseFloat(k[3]), close: parseFloat(k[4]), volume: parseFloat(k[5])
+        }));
+      }catch(err){
+        lastError = err;
+      }
+    }
+    throw lastError || new Error('تعذّر الاتصال بخوادم Binance');
   }
 
   async function fetchTwelve(sym, timeframe, apiKey, limit=200){
